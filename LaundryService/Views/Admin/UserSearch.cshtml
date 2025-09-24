@@ -1,0 +1,97 @@
+﻿@model LaundryService.Models.LoginRegister.Searchcriteria
+
+<form id="searchfieldsform" name="searchfieldsform">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-11">
+                <div class="card border-0 ">
+                    <div class="d-flex justify-content-between align-items-center text-info py-3 px-3 rounded-top-4">
+                        <h4 class="mb-0">
+                            <i class="bi bi-search me-2"></i> Search User
+                        </h4>
+                        <button type="button" class="btn btn-success shadow-sm d-inline-flex" id="buttonadduser" style="display: none;">
+                            <i class="bi bi-plus-square-fill me-1"></i> Add User
+                        </button>
+                        <button type="button" class="btn btn-success shadow-sm d-inline-flex" id="buttonaddeditpermissions" style="display: none;">
+                            <i class="bi bi-plus-square-fill me-1"></i> Add/Edit Permissions
+                        </button>
+                    </div>
+
+
+                    <div class="card-body px-4 py-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-semibold">Full Name</label>
+                                <input asp-for="FullName" class="form-control shadow-sm" placeholder="Enter full name" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                                <input asp-for="Email" class="form-control shadow-sm" placeholder="Enter email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                          
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-semibold">Phone</label>
+                                <input asp-for="Phone" class="form-control shadow-sm" placeholder="Primary phone" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="GroupId" class="form-label fw-semibold">Group</label>
+                                @Html.DropDownListFor(model => model.GroupId, (SelectList)ViewBag.GroupList, "-- Select Group --", new { @class = "form-control shadow-sm" })
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-success px-4 shadow-sm" id="buttonsearch"><i class="bi bi-search me-1"></i>Search</button>
+                            <button type="reset" class="btn btn-outline-secondary px-4 shadow-sm"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+    $(document).on('click', '#buttonadduser', function () {
+        var url = '@Url.Action("AddUserPopup", "UserManagement")';
+        $.get(url, function (data) {
+            $('#adduserviewopen').html(data);
+            var myModal = new bootstrap.Modal(document.getElementById('commonModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+        });
+    });
+</script>
+<script>
+
+
+</script>
+
+<script>
+    $(document).ready(function () {
+       $("#buttonsearch").click(function (event)
+        {
+         event.preventDefault();
+            $.ajax({
+               url: '@Url.Action("SearchUsers", "UserManagement")',
+               type: 'POST',
+                data: $("#searchfieldsform").serialize(),
+               success: function (result)
+               {
+                  $("#adminContentContainer").html(result);
+               },
+                   error: function ()
+                   {
+                       alert("Error loading data");
+                   }
+            });
+               return false;
+        });
+      });
+</script>

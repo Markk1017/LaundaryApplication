@@ -1,0 +1,125 @@
+﻿@model LaundryService.Models.Products.productsSearchinputs
+<form id="productssearchfieldsform" name="productssearchfieldsform">
+
+    <input type="hidden" name="page" id="searchPage" value="1" />
+    <input type="hidden" name="sortBy" id="searchSortBy" value="ItemName" />
+    <input type="hidden" name="isAsc" id="searchIsAsc" value="true" />
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-11">
+                <div class="card border-0 ">
+                    <div class="d-flex justify-content-between align-items-center text-info py-3 px-3 rounded-top-4">
+                        <h4 class="mb-0">
+                            <i class="bi bi-search me-2"></i> Search Products/Services
+                        </h4>
+                        <button type="button" class="btn btn-success shadow-sm d-inline-flex" id="buttonaddProducts" style="display: none;">
+                            <i class="bi bi-plus-square-fill me-1"></i> Add Products
+                        </button>
+          
+                    </div>
+
+
+                    <div class="card-body px-4 py-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="ItemName" class="form-label fw-semibold">Item Name</label>
+                                <input asp-for="ItemName" class="form-control shadow-sm" placeholder="Enter Item name" />
+                                <span asp-validation-for="ItemName" class="text-danger small"></span>
+                            </div>
+
+                             <div class="col-md-4">
+                                <label asp-for="ServiceCategoryId" class="form-label fw-semibold">Services</label>
+                                @Html.DropDownListFor(model => model.ServiceCategoryId, (SelectList)ViewBag.ServicesList, "-- Select ServiceName --", new { @class = "form-control shadow-sm" })
+                            </div>
+
+                             <div class="col-md-4">
+                                 <label asp-for="SubCategoryId" class="form-label fw-semibold">SubCategory</label>
+                                @Html.DropDownListFor(model => model.SubCategoryId, (SelectList)ViewBag.SubCategoryList, "-- Select SubCategoryName --", new { @class = "form-control shadow-sm" })
+                             </div> 
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-success px-4 shadow-sm" id="buttonsearchproducts"><i class="bi bi-search me-1"></i>Search</button>
+                            <button type="reset" class="btn btn-outline-secondary px-4 shadow-sm"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<div class="modal fade" id="commonModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalTitle"> Add Products</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="addproductsviewopen">
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    
+    $(document).on('click', '#buttonaddProducts', function () {
+        var url = '@Url.Action("Openaddproducts", "ProductManagement")';
+        $.get(url, function (data) {
+            $('#addproductsviewopen').html(data);
+            var myModal = new bootstrap.Modal(document.getElementById('commonModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+        });
+    });
+</script>
+
+<script>
+       function loadSearchResults(page, sortBy, isAsc) 
+       {
+        $('#searchPage').val(page);
+        $('#searchSortBy').val(sortBy);
+        $('#searchIsAsc').val(isAsc);
+
+        $.ajax({
+            url: '@Url.Action("SearchProducts", "ProductManagement")',
+            type: 'POST',
+            data: $("#productssearchfieldsform").serialize(),
+            success: function (result) {
+                $("#productcontentcontainer").html(result);
+            },
+            error: function () {
+                alert("Error loading search results");
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        $("#buttonsearchproducts").click(function (e) {
+            e.preventDefault();
+            loadSearchResults(1, "ItemName", true); 
+        });
+    });
+    $(document).on('click', '.page-btn', function (e) {
+        e.preventDefault();
+        let page = $(this).data('page');
+        let sortBy = $('#productsTableContent').data('sortby');
+        let isAsc = $('#productsTableContent').data('isasc') === true;
+        loadSearchResults(page, sortBy, isAsc);
+    });
+
+    // Sorting click
+    $(document).on('click', '.sort-link', function (e) {
+        e.preventDefault();
+        let sortBy = $(this).data('sortby');
+        let currentSortBy = $('#productsTableContent').data('sortby');
+        let currentIsAsc = $('#productsTableContent').data('isasc') === true;
+        let isAsc = (sortBy === currentSortBy) ? !currentIsAsc : true;
+
+        loadSearchResults(1, sortBy, isAsc);
+    });
+</script>
+ 

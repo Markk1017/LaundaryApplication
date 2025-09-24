@@ -1,0 +1,33 @@
+﻿@model LaundryService.Models.LoginRegister.GroupRoleViewModel
+
+<div class="modal-body">
+    <form id="groupRoleForm">
+        <div class="mb-3">
+            <label class="form-label">Select Group</label>
+            <select id="groupSelect" class="form-select" name="GroupId" required>
+                <option value="">-- Select --</option>
+                @foreach (var group in Model.AllGroups)
+                {
+                    <option value="@group.GroupId">@group.GroupName</option>
+                }
+            </select>
+        </div>
+
+        <div id="roleList" class="row mb-3">
+            @foreach (var role in Model.AllRoles)
+            {
+                <div class="col-6">
+                    <div class="form-check">
+                        <input class="form-check-input role-checkbox" type="checkbox" name="SelectedRoleIds" value="@role.RoleId" />
+                        <label class="form-check-label">@role.RoleName</label>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-success">Save</button>
+        </div>
+    </form>
+</div>
+

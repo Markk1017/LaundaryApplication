@@ -1,0 +1,276 @@
+﻿@model List<LaundryService.Models.LoginRegister.Registeruserview>
+<div class="card shadow-sm border-0 rounded-4 bg-white p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        
+    </div>
+    <div id="userTableContent" data-sortby="@ViewBag.SortBy" data-isasc="@ViewBag.IsAsc">
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle text-start">
+            <thead class="table-primary">
+                <tr>
+                    <th><a href="#" class="sort-link" data-sortby="GroupId">GroupId</a></th>
+                    <th><a href="#" class="sort-link" data-sortby="FullName">Full Name</a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Age">Age </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Gender">Gender </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Email">Email </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Phone">Phone </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Alternate Phone">Alternate Phone </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Address Line 1">Address Line 1 </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Address Line 2">Address Line 2 </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="City">City </a></th>
+                    @* <th><a href="#" class="sort-link" data-sortby="State">State </a></th> *@
+                    <th><a href="#" class="sort-link" data-sortby="Postal Code">Postal Code </a></th>
+                   @*  <th><a href="#" class="sort-link" data-sortby="Country">Country </a></th>
+                    <th><a href="#" class="sort-link" data-sortby="Address Type">Address Type </a></th> *@
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserdetailsModel.GroupId</td>
+                        <td>@user.UserdetailsModel.FullName</td>
+                        <td>@user.UserdetailsModel.Age</td>
+                        <td>@user.UserdetailsModel.GenderName</td>
+                        <td>@user.UserdetailsModel.Email</td>
+                        <td>@user.UserdetailsModel.Phone</td>
+                        <td>@user.UserdetailsModel.AlternatePhone</td>
+                        <td>@user.Address.AddressLine1</td>
+                        <td>@user.Address.AddressLine2</td>
+                        <td>@user.Address.City</td>
+                        @* <td>@user.Address.State</td> *@
+                        <td>@user.Address.PostalCode</td>
+                        @* <td>@user.Address.Country</td>
+                        <td>@user.Address.AddressType</td> *@
+                        <td>
+                            <button class="btn btn-sm btn-warning edit-user me-1"  data-id="@user.UserdetailsModel.UserId">Edit</button>
+                            <button class="btn btn-sm btn-danger delete-user" data-id="@user.UserdetailsModel.UserId">Delete</button>
+                                @* <button class="btn btn-sm btn-success order-user" data-id="@user.UserdetailsModel.UserId">Order</button> *@
+                                <a href="@Url.Action("OpenServiceCatalog", "Serviceswithcart", new { userId = user.UserdetailsModel.UserId, userName = user.UserdetailsModel.FullName })" class="btn btn-success">
+                                    Order
+                                </a>
+                        </td>
+                    </tr>
+                   
+                }
+            </tbody>
+        </table>
+            @{
+                int pageSize = ViewBag.PageSize ?? 0;
+                int currentPage = ViewBag.CurrentPage ?? 1;
+                int totalCount = ViewBag.TotalCount ?? 0;
+
+                int start = pageSize * (currentPage - 1) + 1;
+                int end = start + Model.Count - 1;
+
+            }
+            <div class="text-end text-muted small me-2">
+                Showing @start–@end of @totalCount entries
+            </div>
+
+
+        <nav class="d-flex justify-content-center mt-3">
+            <ul class="pagination">
+                    
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link page-btn" href="#" data-page="@(ViewBag.CurrentPage - 1)">Previous</a>
+                    </li>
+
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                        <a class="page-link page-btn" href="#" data-page="@i">@i</a>
+                    </li>
+                }
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link page-btn" href="#" data-page="@(ViewBag.CurrentPage + 1)">Next</a>
+                    </li>
+            </ul>
+               
+        </nav>
+            
+    </div>
+       
+
+  </div>
+   
+
+
+    <!-- Modal for Add/Edit User -->
+    <div class="modal fade" id="commonModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header bg-primary text-white" >
+                    <h5 class="modal-title" id="modalTitle">User Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="adduserviewopen">
+                   
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for grouprolemapping -->
+    <div class="modal fade" id="grouprolemodal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">Edit Group Role Mapping</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="groupRoleModalContent"> </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).on('click', '#buttonaddeditpermissions', function ()
+    {
+
+         var url = '@Url.Action("GroupRolePopup", "UserManagement")';
+        $.get(url, function (data)
+        {
+
+            $('#groupRoleModalContent').html(data);
+            var myModal = new bootstrap.Modal(document.getElementById('grouprolemodal'), 
+            {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+
+             bindGroupSelectChangeHandler();
+        });
+    });
+        function bindGroupSelectChangeHandler() {
+        $(document).on('change', '#groupSelect', function () {
+            console.log("Group changed");
+            var groupId = $(this).val();
+            $('.role-checkbox').prop('checked', false);
+
+            if (groupId) {
+                $.ajax({
+                    url: '@Url.Action("GetRolesFromApi", "UserManagement")',
+                    type: 'POST',
+                    data: { groupId: groupId },
+                    success: function (data) {
+                        console.log("Roles returned:", data);
+                        data.forEach(id => {
+                            $(`.role-checkbox[value="${id}"]`).prop('checked', true);
+                        });
+                    },
+                    error: function (xhr) {
+                        console.error("AJAX error:", xhr.responseText);
+                    }
+                });
+            }
+        });
+    }
+    $('#grouprolemodal').on('hidden.bs.modal', function () {
+        $('body').removeClass('modal-open');
+        $('.modal-backdrop').remove();
+    });
+</script>
+<script>
+
+       // Save group-role mapping
+    $(document).on('submit', '#groupRoleForm', function (e) {
+        e.preventDefault();
+
+        var selectedRoles = [];
+        $('.role-checkbox:checked').each(function () {
+            selectedRoles.push($(this).val());
+        });
+
+        var model = {
+            GroupId: $('#groupSelect').val(),
+            SelectedRoleIds: selectedRoles
+        };
+
+        $.ajax({
+            url: '@Url.Action("SaveGroupRoles", "UserManagement")',
+            type: 'POST',
+            data: JSON.stringify(model),               
+            contentType: 'application/json',           
+            success: function (res) {
+                if (res.success) {
+                    alert("Saved successfully!");
+                    $('#groupRoleModal').modal('hide');
+                } else {
+                    alert("Error saving data.");
+                }
+            },
+            error: function (xhr) {
+                console.error("Save error:", xhr.responseText);
+            }
+        });
+    });
+
+</script>
+    <script>
+       
+
+        // Delete User
+        $(document).on('click', '.delete-user', function () {
+            var userId = $(this).data('id');
+            if (confirm("Are you sure you want to delete this user?")) {
+        $.post('/UserManagement/DeleteUser/' + userId , function (success) {
+                    if (success) {
+                        $('#loadUserManagement').trigger('click'); 
+                    } else {
+                        alert("Failed to delete user.");
+                    }
+                });
+            }
+        });
+
+       
+       
+    </script>
+
+<script>
+    $(document).on('click', '.edit-user', function () {
+        var userId = $(this).data('id');
+        $.get('/UserManagement/GetUserById/' + userId, function (html) {
+            $('#adduserviewopen').html(html);
+            var myModal = new bootstrap.Modal(document.getElementById('commonModal'),
+            {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+        });
+    });
+</script>
+
+<script>
+    
+
+    $(document).on('click', '.sort-link', function (e) {
+        e.preventDefault();
+          let sortBy = $(this).data('sortby');
+    let currentSortBy = $('#userTableContent').data('sortby');
+    let currentIsAsc = $('#userTableContent').data('isasc') == true;
+    let isAsc = (sortBy === currentSortBy) ? !currentIsAsc : true;
+   
+        loadUserList(1, sortBy, isAsc);
+    });
+
+       $(document).on('click', '.page-btn', function (e) {
+        e.preventDefault();
+        let page = $(this).data('page');
+        let sortBy = $('#userTableContent').data('sortby');
+        let isAsc = $('#userTableContent').data('isasc') == true;
+        loadUserList(page, sortBy, isAsc);
+    });
+
+</script>
+
+
+
+
+

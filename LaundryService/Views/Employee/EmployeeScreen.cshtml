@@ -1,0 +1,172 @@
+﻿@{
+    ViewBag.Title = "Employee Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var Username = Context.Session.GetString("UserName") ?? "Employee";
+    var UserId = Context.Session.GetInt32("UserId");
+
+}
+
+
+<style>
+
+
+    .sidebar {
+        position: fixed;
+        top: 120px;
+        left: 0;
+        width: 280px;
+        height: calc(100% - 120px);
+        background: linear-gradient(145deg, #003366, #0059b3);
+        padding: 2rem 1rem;
+        color: #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        z-index: 999;
+        border-top-right-radius: 0px;
+        border-bottom-right-radius: 20px;
+    }
+
+        .sidebar .profile-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+            .sidebar .profile-section img {
+                width: 80px;
+                height: 80px;
+                object-fit: cover;
+                border-radius: 50%;
+                border: 3px solid #fff;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            }
+
+            .sidebar .profile-section h5 {
+                margin-top: 10px;
+                font-weight: 600;
+                color: #ffd600;
+            }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 11px 20px;
+            color: #fff;
+            font-weight: 500;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+            .sidebar a:hover,
+            .sidebar a.active {
+                background-color: #ffd600;
+                color: #003366 !important;
+                font-weight: 600;
+                transform: translateX(5px);
+            }
+
+            .sidebar a i {
+                font-size: 1.2rem;
+                margin-right: 15px;
+            }
+
+    .content {
+        margin-left: 300px;
+        padding: 5rem 2rem 2rem 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar {
+            position: relative;
+            width: 100%;
+            border-radius: 0;
+            top: 0;
+        }
+
+        .content {
+            margin-left: 0;
+            padding-top: 55px;
+        }
+    }
+</style>
+
+<input type="hidden" id="UserId" value="@UserId" />
+@*  <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm" style="background-color: #004080; height:120px;">
+        <div class="container-fluid">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand d-flex align-items-center gap-2 text-white">
+                <img src="~/Files/Laundryservicelogo.png" width="40" height="40" class="rounded-circle" />
+                <span class="fw-bold fs-4">Laundry Service</span>
+            </a>
+            <div class="ms-auto text-white">
+                Welcome, <strong>@Username</strong> |
+                <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav> *@
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="#" id="loademployeeProfile"><i class="bi bi-person-circle"></i> Manage Profile</a>
+    <a href="#" id="loademployeeAddresses"><i class="bi bi-geo-alt"></i> Saved Addresses</a>
+
+    <a href="#" id="loademployeeOrders"><i class="bi bi-box-seam-fill"></i> My Orders</a>
+
+</div>
+
+<!-- Content Area -->
+<div class="content">
+    <div id="EmployeeDashboardContent" class="bg-white shadow-sm p-4 rounded">
+        <p class="text-muted">Click a menu item to load content here.</p>
+    </div>
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#loademployeeProfile').click(function (e) {
+
+            e.preventDefault();
+            $.get('/UserScreen/GetUserById', { userId: '@UserId' }, function (html) {
+                $('#EmployeeDashboardContent').html(html);
+            });
+        });
+
+        $('#loademployeeAddresses').click(function (e)
+        {
+            e.preventDefault();
+            $.get('/UserScreen/GetUserAddressById', { userId: '@UserId' },function (html) {
+                $('#EmployeeDashboardContent').html(html);
+            });
+        });
+       $('#loademployeeOrders').click(function (e) {
+
+        e.preventDefault();
+         $.get('/UserScreen/MyOrders', { userId: '@UserId' }, function (html) {
+            $('#EmployeeDashboardContent').html(html);
+        });
+    });
+        const params = new URLSearchParams(window.location.search);
+          const section = params.get("section");
+
+         if (section === "profile")
+           {
+              $('#loademployeeProfile').trigger('click');
+           }
+           else if (section === "address")
+           {
+             $('#loademployeeAddresses').trigger('click');
+          }
+          else if (section === "orders")
+          {
+            $('#loademployeeOrders').trigger('click');
+           }
+     });
+</script>
+
+
+

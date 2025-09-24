@@ -1,0 +1,269 @@
+﻿@model LaundryService.Models.Cart.OrderSummaryModel
+
+@{
+    ViewBag.Title = "Order Summary";
+    var UserId = Context.Session.GetInt32("UserId");
+    var isLoggedIn = UserId != null;
+    var IsAdmin = true; /* Context.Session.GetString("UserRole") == "Admin"; */
+}
+
+
+
+<div class="container mt-5 mb-5">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success text-center shadow-sm">@TempData["Success"]</div>
+    }
+
+    <div class="card shadow-lg rounded-4">
+        <div class="card-header bg-primary text-white rounded-top-4 d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Order Summary - #@Model.OrderId</h3>
+            @if (IsAdmin)
+            {
+                <button class="btn btn-success rounded-pill" onclick="saveOrderUpdates()">Save Updates</button>
+            }
+        </div>
+        <div class="card-body">
+            <!-- Order Info -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p><strong>Order Date:</strong> @Model.OrderDate.ToString("dd MMM yyyy")</p>
+                    <p><strong>Pickup Date:</strong> @Model.PickUpDate.ToString("dd MMM yyyy")</p>
+                    <p><strong>Delivery Date:</strong> @Model.DeliveryDate.ToString("dd MMM yyyy")</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p><strong>User:</strong> @Model.FullName</p>
+                    <p><strong>Status:</strong> <span class="badge bg-@GetStatusColor(Model.Status) fs-6 px-3">@Model.Status</span></p>
+                    <p><strong>Assigned Employee:</strong> @Model.AssignedEmployee</p>
+                </div>
+                <div class="col-md-12">
+                    <p><strong>Address:</strong> 
+                        @Model.address.AddressLine1,
+                        @Model.address.AddressLine2,
+                        @Model.address.City, @Model.address.State - @Model.address.PostalCode
+                    </p>
+                </div>
+            </div>
+
+            <!-- Product List -->
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Price/Unit</th>
+                            <th class="text-end">Total</th>
+                            @if (IsAdmin)
+                            {
+                                <th class="text-center">Action</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody id="orderItemsTable">
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr data-item-id="@item.ItemId">
+                                <td>@item.ItemName</td>
+                                <td class="text-center">
+                                    @if (IsAdmin)
+                                    {
+                                        <input type="number" min="1" class="form-control text-center quantity-input" value="@item.Quantity" />
+                                    }
+                                    else
+                                    {
+                                        @item.Quantity
+                                    }
+                                </td>
+                                <td class="text-end">₹@item.PricePerUnit.ToString("0.00")</td>
+                                <td class="text-end total-price">₹@item.TotalPrice.ToString("0.00")</td>
+                                @if (IsAdmin)
+                                {
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-danger" onclick="removeItem(this)">Remove</button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add Product Search -->
+            @if (IsAdmin)
+            {
+                <div class="mb-3">
+                    <label for="productSearch" class="form-label">Add Product</label>
+                    <input type="text" id="productSearch" class="form-control" placeholder="Search by product name..." oninput="searchProduct(this.value)" />
+                    <div id="searchResults" class="list-group position-absolute w-100 z-3"></div>
+                </div>
+            }
+
+            <!-- Price Breakdown -->
+            <div class="row justify-content-end">
+                <div class="col-md-6">
+                    <ul class="list-group text-end">
+                        <li class="list-group-item"><strong>Base Total:</strong> ₹<span id="baseTotal">@Model.BasePriceTotal.ToString("0.00")</span></li>
+                        <li class="list-group-item"><strong>Tax:</strong> ₹<span id="taxTotal">@Model.TaxTotal.ToString("0.00")</span></li>
+                        <li class="list-group-item"><strong>Convenience Fee:</strong> ₹<span id="fee">@Model.ConvenienceFee.ToString("0.00")</span></li>
+                       @*  <li class="list-group-item">
+                            <strong>Discount:</strong>
+                            @if (IsAdmin)
+                            {
+                                <input type="number" id="discountInput" class="form-control d-inline-block w-25" value="@Model.Discount" onchange="recalculateTotal()" />
+                                <button class="btn btn-sm btn-outline-danger" onclick="removeDiscount()">Remove</button>
+                            }
+                            else
+                            {
+                                ₹@Model.Discount.ToString("0.00")
+                            }
+                        </li> *@
+                        <li class="list-group-item fw-bold border-top mt-2"><strong>Grand Total:</strong> ₹<span id="grandTotal">@Model.GrandTotal.ToString("0.00")</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn btn-outline-primary rounded-pill px-4 mt-4" onclick="handleContinueOrdering()">Continue Ordering</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+
+<script>
+    function handleContinueOrdering() {
+        window.location.href = "/UserScreen/Index?load=loadMyOrders";
+    }
+
+    function removeItem(btn) {
+        const row = btn.closest("tr");
+        row.remove();
+        recalculateTotal();
+    }
+
+    function searchProduct(query) {
+        if (query.length < 2) {
+            document.getElementById("searchResults").innerHTML = "";
+            return;
+        }
+
+        fetch(`/Product/Search?term=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(products => {
+                const resultBox = document.getElementById("searchResults");
+                resultBox.innerHTML = "";
+
+                products.forEach(p => {
+                    const item = document.createElement("a");
+                    item.className = "list-group-item list-group-item-action";
+                    item.textContent = `${p.Name} - ₹${p.Price}`;
+                    item.onclick = () => addProductToOrder(p);
+                    resultBox.appendChild(item);
+                });
+            });
+    }
+
+    function addProductToOrder(product) {
+        const table = document.getElementById("orderItemsTable");
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${product.Name}</td>
+            <td class="text-center"><input type="number" min="1" class="form-control text-center quantity-input" value="1" /></td>
+            <td class="text-end">₹${product.Price.toFixed(2)}</td>
+            <td class="text-end total-price">₹${product.Price.toFixed(2)}</td>
+            <td class="text-center"><button class="btn btn-sm btn-danger" onclick="removeItem(this)">Remove</button></td>
+        `;
+        table.appendChild(row);
+        document.getElementById("searchResults").innerHTML = "";
+        document.getElementById("productSearch").value = "";
+        recalculateTotal();
+    }
+
+    function recalculateTotal() {
+        let baseTotal = 0;
+        const rows = document.querySelectorAll("#orderItemsTable tr");
+
+        rows.forEach(row => {
+            const qty = parseInt(row.querySelector(".quantity-input")?.value || 0);
+            const priceText = row.children[2].textContent.replace("₹", "").trim();
+            const price = parseFloat(priceText);
+            const total = qty * price;
+            baseTotal += total;
+            row.querySelector(".total-price").textContent = `₹${total.toFixed(2)}`;
+        });
+
+        const tax = baseTotal * 0.18;
+        const fee = 30;
+        const discount = parseFloat(document.getElementById("discountInput")?.value || 0);
+        const grandTotal = baseTotal + tax + fee - discount;
+
+        document.getElementById("baseTotal").textContent = baseTotal.toFixed(2);
+        document.getElementById("taxTotal").textContent = tax.toFixed(2);
+        document.getElementById("fee").textContent = fee.toFixed(2);
+        document.getElementById("grandTotal").textContent = grandTotal.toFixed(2);
+    }
+
+    function removeDiscount() {
+        document.getElementById("discountInput").value = 0;
+        recalculateTotal();
+    }
+
+    function saveOrderUpdates() {
+        const items = [];
+        const rows = document.querySelectorAll("#orderItemsTable tr");
+
+        rows.forEach(row => {
+            const name = row.children[0].textContent.trim();
+            const qty = parseInt(row.querySelector(".quantity-input").value);
+            items.push({ Name: name, Quantity: qty });
+        });
+
+        const discount = parseFloat(document.getElementById("discountInput")?.value || 0);
+
+        fetch("/OrderApi/UpdateOrder", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                OrderId: @Model.OrderId,
+                Items: items,
+                Discount: discount
+            })
+        })
+        .then(res => res.ok ? alert("Order updated successfully!") : alert("Failed to update order"))
+        .catch(() => alert("Error updating order"));
+    }
+</script>
+
+
+
+<script>
+      function handleContinueOrdering() {
+           var isLoggedIn = document.getElementById("isLoggedIn").value === "true";
+
+           if (isLoggedIn)
+           {
+             
+             window.location.href = "/UserScreen/Index?load=loadMyOrders";
+            
+           }
+           else
+           {
+              
+               window.location.href = "/Serviceswithcart/OpenServiceCatalog"; 
+           }
+       }
+</script>
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Pending" => "warning",
+            "Confirmed" => "primary",
+            "In Progress" => "info",
+            "Delivered" => "success",
+            "Cancelled" => "danger",
+            _ => "secondary"
+        };
+    }
+}

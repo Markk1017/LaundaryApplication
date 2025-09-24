@@ -1,0 +1,92 @@
+﻿@model List<LaundryService.Models.Cart.OrderSummaryModel>
+@{
+    ViewBag.Title = "My Orders";
+}
+
+<div class="container mt-5 mb-5">
+    <h2 class="mb-4 text-center text-primary fw-bold"> My Orders</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center shadow-sm">
+            You haven't placed any orders yet.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4">
+            @foreach (var order in Model)
+            {
+                <div class="col">
+                    <div class="card shadow-lg rounded-4 h-100">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center rounded-top-4">
+                            <div>
+                                <h5 class="mb-0 text-dark">Order #@order.OrderId</h5>
+                                <small class="text-muted">Placed on @order.OrderDate.ToString("dd MMM yyyy")</small>
+                            </div>
+                            <span class="badge bg-@GetStatusColor(order.Status) fs-6 px-3">@order.Status</span>
+                        </div>
+
+                        <div class="card-body">
+                            <p><strong>Customer:</strong> @order.FullName</p>
+                            <p>
+                                <strong>Pickup:</strong> @order.PickUpDate.ToString("dd MMM")
+                                <span class="mx-2">📦</span>
+                                <strong>Delivery:</strong> @order.DeliveryDate.ToString("dd MMM")
+                            </p>
+
+                            <ul class="list-group list-group-flush mb-3">
+                                @foreach (var item in order.Items)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>@item.ItemName</strong><br />
+                                            <small>Qty: @item.Quantity</small>
+                                        </div>
+                                        <span class="text-end">
+                                            ₹@item.TotalPrice.ToString("0.00")
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+
+                            <div class="text-end">
+                                <p><strong>Base:</strong> ₹@order.BasePriceTotal.ToString("0.00")</p>
+                                <p><strong>Tax:</strong> ₹@order.TaxTotal.ToString("0.00")</p>
+                                <p><strong>Convenience Fee:</strong> ₹@order.ConvenienceFee.ToString("0.00")</p>
+                                <hr />
+                                <h5 class="fw-bold">Total: ₹@order.GrandTotal.ToString("0.00")</h5>
+                            </div>
+                        </div>
+
+                        <div class="card-footer text-end bg-transparent border-0 pb-3">
+                            <a href="@Url.Action("OrderSummary", "Serviceswithcart", new { orderId = order.OrderId })" class="btn btn-outline-primary btn-sm rounded-pill">View Details</a>
+                            @* 
+                            <a href="#" class="btn btn-outline-secondary btn-sm rounded-pill">Invoice</a>
+                            <a href="#" class="btn btn-outline-danger btn-sm rounded-pill">Cancel</a>
+                            *@
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+
+
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Pending" => "warning",
+            "Confirmed" => "primary",
+            "In Progress" => "info",
+            "Delivered" => "success",
+            "Cancelled" => "danger",
+            _ => "secondary"
+        };
+    }
+}

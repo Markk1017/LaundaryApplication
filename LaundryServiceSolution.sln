@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.36105.23 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LaundryserviceAPI", "LaundryserviceAPI\LaundryserviceAPI.csproj", "{E48FA4C0-6269-48DF-8EAF-89052D8CA877}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LaundryService", "LaundryService\LaundryService.csproj", "{62316209-F9FA-4106-844C-65046C05D27C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E48FA4C0-6269-48DF-8EAF-89052D8CA877}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E48FA4C0-6269-48DF-8EAF-89052D8CA877}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E48FA4C0-6269-48DF-8EAF-89052D8CA877}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E48FA4C0-6269-48DF-8EAF-89052D8CA877}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62316209-F9FA-4106-844C-65046C05D27C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62316209-F9FA-4106-844C-65046C05D27C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62316209-F9FA-4106-844C-65046C05D27C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62316209-F9FA-4106-844C-65046C05D27C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0790B45B-A9C5-4F3D-B152-3BFC021E9A01}
+	EndGlobalSection
+EndGlobal

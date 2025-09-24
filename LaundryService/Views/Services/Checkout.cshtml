@@ -1,0 +1,153 @@
+﻿@model LaundryService.Models.Cart.CheckoutViewModel
+@{
+  
+}
+<form asp-action="PlaceOrder" method="post">
+<div class="container " style="padding-top:5rem; padding-bottom:4rem;" >
+    <h2 class="mb-3">Checkout</h2>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h4>User Info</h4>
+        <p><strong>Name:</strong> @Model.UserName</p>
+
+        <div class="mb-3">
+           <div class="col">
+            <label>Select Address</label>
+            <select asp-for="SelectedAddressId" class="form-control">
+                @foreach (var address in Model.UserAddresses)
+                {
+                    <option value="@address.AddressId">
+                        @address.AddressLine1,@address.AddressLine2,@address.City-@address.PostalCode (@address.State)
+                    </option>
+                }
+            </select>
+          </div>
+          <div class="col">
+                    <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                        ➕ Add New Address
+                    </a>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <label>Pickup Date</label>
+                <input type="date" asp-for="PickupDate" class="form-control" />
+            </div>
+            <div class="col">
+                <label>Delivery Date</label>
+                <input type="date" asp-for="DeliveryDate" class="form-control" />
+            </div>
+        </div>
+        <div class="mb-3">
+            <label>Special Instructions / Notes</label>
+            <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Any instructions..."></textarea>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h4>Cart Items</h4>
+        <table class="table table-striped">
+            <thead class="table-primary">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Base</th>
+                    
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.CartItems)
+                {
+                    <tr>
+                        <td>@item.ItemName</td>
+                        <td>@item.CategoryName / @item.SubCategoryName</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.BasePrice.ToString("C")</td>
+                        
+                        <td>@item.BaseTotal.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="text-end mt-3">
+            <p><strong>Subtotal:</strong> @Model.BasePriceTotal.ToString("C")</p>
+            <p><strong>Tax(GST-18%):</strong> @Model.TaxTotal.ToString("C")</p>
+            <p><strong>Convenience Fee:</strong> @Model.ConvenienceFee.ToString("C")</p>
+            <h4><strong>Total:</strong> @Model.GrandTotal.ToString("C")</h4>
+        </div>
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="Orderedby"/>
+           <button class="btn btn-success float-end mt-2">Confirm Order</button>
+       
+    </div>
+</div>
+</form>
+
+
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content p-3">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addAddressModalLabel">Add New Address</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form id="addAddressForm" method="post" asp-action="AddUserAddress">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 1</label>
+                            <input type="text" name="adduseraddress.AddressLine1" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 2</label>
+                            <input type="text" name="adduseraddress.AddressLine2" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            <input type="text" name="adduseraddress.City" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State</label>
+                            <input type="text" name="adduseraddress.State" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Postal Code</label>
+                            <input type="text" name="adduseraddress.PostalCode" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Country</label>
+                            <input type="text" name="adduseraddress.Country" class="form-control" value="India" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Type</label>
+                            <select name="AddressType" class="form-select">
+                                <option>Home</option>
+                                <option>Work</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="adduseraddress.IsPrimary" id="IsPrimary">
+                                <label class="form-check-label" for="IsPrimary">Set as primary address</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer mt-3">
+                    <button type="submit" class="btn btn-success">Save Address</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

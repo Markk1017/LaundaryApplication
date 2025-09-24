@@ -1,0 +1,123 @@
+﻿@model LaundryService.Models.Products.SubCategory
+
+
+<form id="subcategoryaddform" name="subcategoryaddingform">
+    <input type="hidden" asp-for="SubCategoryId" />
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-11">
+                <div class="card border-0">
+                    <div class="d-flex justify-content-between align-items-center text-info py-3 px-3 rounded-top-4">
+                        <h4 class="mb-0" id="displaytext">
+
+                            <i class="bi bi-plus-square me-2"></i> Add Sub Category
+                        </h4>
+                    </div>
+
+                    <div class="card-body px-4 py-4">
+                        <div class="row g-4">
+
+                             <div class="col-md-6">
+                                <label asp-for="ServiceCategoryId" class="form-label fw-semibold">ServiceCategory</label>
+                                @if (ViewBag.listofservices != null)
+                                {
+                                    @Html.DropDownListFor(model => model.ServiceCategoryId, (SelectList)ViewBag.listofservices, "-- Select Service --", new { @class = "form-control shadow-sm" })
+                                }
+                                else
+                                {
+                                    <div class="text-danger">Dropdown data not loaded (ViewBag.listofservices is null)</div>
+                                }
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="SubCategoryName" class="form-label fw-semibold">SubCategory Name</label>
+                                <input asp-for="SubCategoryName" class="form-control shadow-sm" placeholder="Enter SubCategory name" />
+                                <span asp-validation-for="SubCategoryName" class="text-danger small"></span>
+                            </div>
+                          
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-success shadow-sm d-inline-flex" id="buttonaddsubcategory">
+                                <i class="bi bi-plus-square-fill me-1"></i> Add SubCategory
+                            </button>
+
+                            <button type="button" class="btn btn-primary shadow-sm d-inline-flex d-none" id="buttonupdatesubcategory">
+                                <i class="bi bi-pencil-square me-1"></i> Update SubCategory
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function () {
+
+        var serviceMode = '@ViewBag.subcategoryMode';
+        
+        if (serviceMode === 'Edit')
+        {
+          $('#buttonaddsubcategory').addClass('d-none');
+            $('#buttonupdatesubcategory').removeClass('d-none');
+            $('#displaytext').html('<i class="bi bi-pencil-square me-2"></i> Edit SubCategory');
+        } else
+        {
+            $('#buttonaddsubcategory').show();
+            $('#buttonupdatesubcategory').addClass('d-none');
+            $('#displaytext').html('<i class="bi bi-plus-square-fill me-2"></i> Add SubCategory');
+        }
+
+        // Add Subcategory
+        $('#buttonaddsubcategory').on('click', function (event) {
+            event.preventDefault();
+            var formData = new FormData($('#subcategoryaddform')[0]);
+
+            $.ajax({
+                url: '/ProductManagement/Addsubcategory',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    alert('Subcategory added successfully!');
+                    $('#subcategoryaddform')[0].reset();
+                    $('#loadSubCategory').trigger('click');
+                },
+                error: function (xhr) {
+                    alert('Error: ' + xhr.responseText);
+                }
+            });
+        });
+
+        // Edit Subcategory
+        $('#buttonupdatesubcategory').on('click', function (event) {
+            event.preventDefault();
+            var formData = new FormData($('#subcategoryaddform')[0]);
+
+            $.ajax({
+                url: '/ProductManagement/EditSubcategory',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response === true || response ==='true' )
+                    {
+                        alert("SubCategory updated successfully.");
+                        $('#loadSubCategory').trigger('click');
+                    } else {
+                        alert("Failed to update Subcategory.");
+                    }
+                },
+                error: function (xhr) {
+                    alert("Error: " + xhr.responseText);
+                }
+            });
+        });
+    });
+</script>
+

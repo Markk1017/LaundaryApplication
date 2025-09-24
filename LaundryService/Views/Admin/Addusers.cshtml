@@ -1,0 +1,211 @@
+﻿@model LaundryService.Models.LoginRegister.Registeruserview
+@{
+    Layout = null;
+}
+<form id="userForm"   method="post" enctype="multipart/form-data">
+
+  <div class="container ">
+   
+        <h2 class="text-center text-primary mb-4" id="displaytext">
+           <i class="fas fa-user-plus me-2"></i> Create User Account
+        </h2>
+                     @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                      @Html.HiddenFor(m => m.UserdetailsModel.UserId)
+                        <!-- User Details -->
+                        <div class="section-title text-primary"><i class="fas fa-user me-2"></i> Personal Details</div>
+                        <div class="row g-3">
+                         
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                 @Html.TextBoxFor(m => m.UserdetailsModel.FullName, new { @class = "form-control", placeholder = "Enter your full name" })
+                                 @Html.ValidationMessageFor(m => m.UserdetailsModel.FullName, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Age</label>
+                @Html.TextBoxFor(m => m.UserdetailsModel.Age, new { @class = "form-control", placeholder = "Age" })
+                @Html.ValidationMessageFor(m => m.UserdetailsModel.Age, "", new { @class = "text-danger small" })
+                            </div>
+
+            <div class="col-md-6">
+                <label asp-for="UserdetailsModel.GenderId" class="form-label fw-semibold">Gender</label>
+                @Html.DropDownListFor(model => model.UserdetailsModel.GenderId, (SelectList)ViewBag.GenderList, "-- Select Gender --", new { @class = "form-control shadow-sm" })
+            </div>
+            <div class="col-md-6">
+                                <label class="form-label">Profile Image</label>
+                                <input type="file" name="ProfileImage" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                @Html.TextBoxFor(m => m.UserdetailsModel.Email, new { @class = "form-control", placeholder = "example@email.com" })
+                @Html.ValidationMessageFor(m => m.UserdetailsModel.Email, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Password</label>
+                @Html.PasswordFor(m => m.UserdetailsModel.Password, new { @class = "form-control", placeholder = "Enter a strong password" })
+                @Html.ValidationMessageFor(m => m.UserdetailsModel.Password, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Primary Contact Number</label>
+                @Html.TextBoxFor(m => m.UserdetailsModel.Phone, new { @class = "form-control", placeholder = "Primary contact number" })
+                @Html.ValidationMessageFor(m => m.UserdetailsModel.Phone, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Alternate Contact Number</label>
+                @Html.TextBoxFor(m => m.UserdetailsModel.AlternatePhone, new { @class = "form-control", placeholder = "Alternate contact number" })
+                @Html.ValidationMessageFor(m => m.UserdetailsModel.AlternatePhone, "", new { @class = "text-danger small" })
+                            </div>
+
+                           <div class="col-md-6">
+                <label asp-for="UserdetailsModel.GroupId" class="form-label fw-semibold">Group</label>
+                @Html.DropDownListFor(model => model.UserdetailsModel.GroupId, (SelectList)ViewBag.GroupList, "-- Select Group --", new { @class = "form-control shadow-sm" })
+                            </div> 
+
+                        </div>
+
+                      
+
+                        <!-- Address Details -->
+                        <div class="section-title text-primary"><i class="fas fa-map-marker-alt me-2"></i> Address Details</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Address Line 1</label>
+                                @Html.TextBoxFor(m => m.Address.AddressLine1, new { @class = "form-control", placeholder = "Street, apartment, etc." })
+                @Html.ValidationMessageFor(m => m.Address.AddressLine1, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Address Line 2</label>
+                @Html.TextBoxFor(m => m.Address.AddressLine2, new { @class = "form-control", placeholder = "Landmark, etc. (optional)", value = "" })
+                @Html.ValidationMessageFor(m => m.Address.AddressLine2, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                @Html.TextBoxFor(m => m.Address.City, new { @class = "form-control", placeholder = "City" })
+                @Html.ValidationMessageFor(m => m.Address.City, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                @Html.TextBoxFor(m => m.Address.State, new { @class = "form-control", placeholder = "State" })
+                @Html.ValidationMessageFor(m => m.Address.State, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Postal Code</label>
+                @Html.TextBoxFor(m => m.Address.PostalCode, new { @class = "form-control", placeholder = "Postal Code" })
+                @Html.ValidationMessageFor(m => m.Address.PostalCode, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                @Html.TextBoxFor(m => m.Address.Country, new { @class = "form-control", placeholder = "Country", value = "India" })
+                @Html.ValidationMessageFor(m => m.Address.Country, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Address Type</label>
+                @Html.TextBoxFor(m => m.Address.AddressType, new { @class = "form-control", placeholder = "Home, Office, etc." })
+                @Html.ValidationMessageFor(m => m.Address.AddressType, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check ps-2">
+                    @Html.CheckBoxFor(m => m.Address.IsPrimary, new { @class = "form-check-input", id = "IsPrimary" })
+                                    <label class="form-check-label" for="IsPrimary">Make this my primary address</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg" id="buttonadduserinadmin" asp-action="AddUser" asp-controller="UserManagement">
+                                <i class="fas fa-user-check me-2"></i> Add User
+                            </button>
+            
+            <button type="submit" id="buttonedituserinadmin" class="btn btn-primary d-none" >
+                <i class="fas fa-user-check me-2"></i> Update User
+            </button>
+
+                        </div>
+                  
+
+
+                    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+                    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+                    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+  
+  </div>
+</form>
+<script>
+    $(document).ready(function () {
+      $("#AddUser").click(function (event)
+                             {
+             event.preventDefault();
+     var formData = new FormData(this);
+
+            $.ajax({
+                url: '/UserManagement/AddUser',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    alert('User added successfully!');
+                    // Optionally refresh or hide modal
+                },
+                error: function (xhr, status, error) {
+                    alert('Error: ' + xhr.responseText);
+                }
+            });
+     });
+</script>
+<script>
+    $(document).ready(function () 
+    {
+        var mode = '@ViewBag.Mode';
+
+        if (mode === 'Edit')
+        {
+            $('#buttonadduserinadmin').hide();
+            $('#buttonedituserinadmin').removeClass('d-none');
+
+               $('#displaytext').html('<i class="fas fa-user-edit me-2"></i> Edit User Account');
+
+        }else if (mode === 'Add')
+        {
+            $('#buttonadduserinadmin').show();
+            $('#buttonedituserinadmin').addClass('d-none');
+            $('#displaytext').html('<i class="fas fa-user-plus me-2"></i> Create User Account');
+        }
+    });
+     
+</script>
+<script>
+    $(document).ready(function ()
+ {
+     $('#buttonedituserinadmin').on('click', function (e) 
+     {
+          e.preventDefault();
+
+                var formData = $('#userForm').serialize();
+
+           $.post('/UserManagement/EditUser', formData, function (response) {
+               if (response === true) {
+                   alert("User updated successfully.");
+                   $('#commonModal').modal('hide');
+                   
+               } else {
+                   alert("Failed to update user.");
+               }
+           });
+        
+     });
+   });
+</script>

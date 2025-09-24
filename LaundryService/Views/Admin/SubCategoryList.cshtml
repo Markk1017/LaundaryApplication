@@ -1,0 +1,91 @@
+﻿@model List<LaundryService.Models.Products.SubCategory>
+<div class="card shadow-sm border-0 rounded-4 bg-white p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle text-start">
+            <thead class="table-primary">
+                <tr>
+                    <th><a href="#" class="sort-link" data-sortby="SubCategoryId">SubCategoryId</a></th>
+                    <th><a href="#" class="sort-link" data-sortby="ServiceCategoryName">ServiceCategoryName</a></th>
+                    <th><a href="#" class="sort-link" data-sortby="SubCategoryName">SubCategoryName</a></th>
+                     
+
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var Item in Model)
+                {
+                    <tr>
+                        <td>@Item.SubCategoryId</td>
+                        <td>@Item.CategoryName</td>
+                        <td>@Item.SubCategoryName</td>
+
+
+
+                        <td>
+                            <button class="btn btn-sm btn-warning edit-Subcategory me-1" data-id="@Item.SubCategoryId">Edit</button>
+                            <button class="btn btn-sm btn-danger delete-Subcategory" data-id="@Item.SubCategoryId">Delete</button>
+                        </td>
+                    </tr>
+
+                }
+            </tbody>
+        </table>
+
+
+    </div>
+</div>
+
+<script>
+    $(document).on('click', '.delete-Subcategory', function ()
+    {  event.preventDefault();
+        var subcategoryid = $(this).data('id');
+        console.log(subcategoryid)
+        if (confirm("Are you sure you want to delete this Subcategory?"))
+        {
+            $.post('/ProductManagement/DeleteSubcategory/' + subcategoryid, function (success) {
+                if (success)
+                {
+                    alert("Subcategory deleted successfully.");
+                    $('#loadSubCategory').trigger('click');
+                } else {
+                    alert("Failed to delete Subcategory.");
+                }
+            });
+        }
+    });
+</script>
+
+
+
+<script>
+    $(document).on('click', '.edit-Subcategory', function ()
+    {  event.preventDefault();
+        var subcategoryid = $(this).data('id');
+        console.log(subcategoryid);
+
+        var actionurl = '/ProductManagement/GetsubcategorybyId/' + subcategoryid;
+        console.log(actionurl);
+
+        $.ajax({
+            url: actionurl,
+            type: 'GET',
+            success: function (response) {
+                $('#addsubcategorycontainer').html(response).show();
+            },
+            error: function (xhr, status, error) {
+                console.error("Error loading Subcategory data:", error);
+                alert("Failed to load Subcategory details. Please try again.");
+            }
+        });
+    });
+</script>
+
+
+
+
+
+

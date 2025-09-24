@@ -1,0 +1,392 @@
+﻿@model LaundryService.Models.LoginRegister.Admindashboard
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var adminName = Context.Session.GetString("UserName") ?? "Admin";
+}
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/png" href="~/Files/Laundryservicelogo.png" />
+    
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+   
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+        }
+
+        .navbar {
+            background-color: #004080;
+            height: 120px;
+        }
+
+        .navbar-brand, .navbar-nav .nav-link {
+            color: #fff !important;
+            font-weight: 650;
+            transition: color 0.3s ease;
+        }
+
+            .navbar-nav .nav-link:hover {
+                color: #ffd600 !important;
+            }
+
+        .navbar-toggler {
+            border-color: #ffd600;
+        }
+
+        .navbar-toggler-icon {
+           
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 120px;
+            left: 0;
+            width: 280px;
+            height: calc(100% - 120px);
+            background: linear-gradient(145deg, #003366, #0059b3);
+            padding: 2rem 1rem;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            border-top-right-radius: 0px;
+            border-bottom-right-radius: 20px;
+        }
+
+            .sidebar .profile-section {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+                .sidebar .profile-section img {
+                    width: 80px;
+                    height: 80px;
+                    object-fit: cover;
+                    border-radius: 50%;
+                    border: 3px solid #fff;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                }
+
+                .sidebar .profile-section h5 {
+                    margin-top: 10px;
+                    font-weight: 600;
+                    color: #ffd600;
+                }
+
+            .sidebar a {
+                display: flex;
+                align-items: center;
+                padding: 11px 20px;
+                color: #fff;
+                font-weight: 500;
+                border-radius: 10px;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                margin-bottom: 10px;
+            }
+
+                .sidebar a:hover,
+                .sidebar a.active {
+                    background-color: #ffd600;
+                    color: #003366 !important;
+                    font-weight: 600;
+                    transform: translateX(5px);
+                }
+
+                .sidebar a i {
+                    font-size: 1.2rem;
+                    margin-right: 15px;
+                }
+        /* Main Content */
+        .content {
+            margin-left: 275px; /* Same as sidebar width */
+            padding: 0px 1rem 1rem 1rem; /* Top padding matches navbar height */
+           
+            min-width: 170vh;
+            background-color: #f8f9fa;
+         
+            
+            
+        }
+       
+        
+
+        .admin-btn {
+            min-width: 200px;
+        }
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                border-radius: 0;
+                top: 0;
+            }
+
+            .content {
+                margin-left: 0;
+                padding-top: 140px; /* Adjust if needed */
+            }
+        }
+
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand d-flex align-items-center gap-2">
+                <img src="~/Files/Laundryservicelogo.png" alt="Laundry Logo" width="40" height="40" class="rounded-circle" />
+                <span class="fw-bold fs-4 text-white">Admin Panel</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="text-white">Welcome, <strong>@adminName</strong></span>
+                <a class="btn btn-outline-light" asp-controller="AdminScreen" asp-action="Logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        
+        @* <a id="loadUserManagement"><i class="bi bi-people-fill"></i> Manage Users</a> *@
+       @*  <a id="loadproductmanagement"><i class="bi bi-people-fill"></i> Manage Products/Service</a> *@
+        
+        <a href="#" id="loadUserManagement"><i class="bi bi-person-circle"></i> Manage Users</a>
+
+       
+        <a href="#productsSubmenu" data-bs-toggle="collapse" aria-expanded="false" aria-controls="productsSubmenu"><i class="bi bi-box-seam me-2"></i> Manage Products</a>
+
+        <div class="collapse ps-3" id="productsSubmenu">
+            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+                <li><a href="#" class="text-white d-block" id="loadServiceCategory">Service Category</a></li>
+                <li><a href="#" class="text-white d-block" id="loadSubCategory">Subcategory</a></li>
+                <li><a href="#" class="text-white d-block" id="loadProducts">Products</a></li>
+            </ul>
+        </div>
+        <a href="#" id="loadallorders"><i class="bi bi-box"></i> Manage Orders</a>
+    </div>
+   
+
+     <!-- Dashboard Main Content -->
+
+
+    <div id="Searchuserinput" class="content" style="padding: 90px 1rem 1rem 1rem;"></div>
+   <div id="adminContentContainer" class="content" style="padding: 20px 1rem 1rem 1rem;"></div>
+
+    <div id="ProductsSearchinput" class="content" style="padding: 90px 1rem 1rem 1rem;"></div>
+    <div id="productcontentcontainer" class="content" style="padding: 20px 1rem 1rem 1rem;"></div>
+      
+    <div id="addservicecontainer" class=" content" style="padding: 90px 1rem 1rem 1rem;"> </div>
+    <div id="Servicescontentcontainer" class="content" style="padding: 20px 1rem 1rem 1rem;"></div>
+
+    <div id="addsubcategorycontainer" class=" content" style="padding: 90px 1rem 1rem 1rem;"> </div>
+    <div id="Subcategorycontentcontainer" class="content" style="padding: 20px 1rem 1rem 1rem;"></div>
+
+    <div id="ordersearchinput" class="content" style="padding: 90px 1rem 1rem 1rem;"></div>
+    <div id="allorderscontainer" class=" content" style="padding: 20px 1rem 1rem 1rem;"> </div>
+
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+
+         $(document).ready(function ()
+        {
+             $('#loadSubCategory').on('click', function (e)
+            {
+                e.preventDefault();
+
+               $.get('/ProductManagement/getsubcategoriesinload', function (html)
+               {
+                    $('#Subcategorycontentcontainer').html(html).show();
+
+
+                    $('#productcontentcontainer').hide();
+                    $('#ProductsSearchinput').hide();
+                    $('#adminContentContainer').hide();
+                     $('#Searchuserinput').hide();
+                     $('#Servicescontentcontainer').hide();
+                      $('#addservicecontainer').hide();
+                      $('#ordersearchinput').hide();
+                      $('#allorderscontainer').hide();
+               });
+                 $.get('/ProductManagement/addsubcategoryscreeninload', function (html)
+                     {
+                       $('#addsubcategorycontainer').html(html).show();
+                    });
+
+            });
+        });
+
+    </script>
+
+        <script>
+
+             $(document).ready(function ()
+            {
+                 $('#loadProducts').on('click', function (e)
+                {
+                    e.preventDefault();
+
+                   $.get('/ProductManagement/Index', function (html)
+                   {
+                        $('#productcontentcontainer').html(html).show();
+                 loadProductsList(1, 'CategoryName', true);
+
+                        $('#adminContentContainer').hide();
+                         $('#Searchuserinput').hide();
+                       $('#Servicescontentcontainer').hide();
+                       $('#addservicecontainer').hide();
+                       $('#addsubcategorycontainer').hide();
+                       $('#Subcategorycontentcontainer').hide();
+                   $('#ordersearchinput').hide();
+                    $('#allorderscontainer').hide();
+                   });
+                
+                    $.get('/ProductManagement/getproductssearchinput', function (html)
+                    {
+                       $('#ProductsSearchinput').html(html).show();
+                    });
+                }); 
+            });
+
+        </script>
+    <script>
+
+         $(document).ready(function ()
+        {
+             $('#loadServiceCategory').on('click', function (e)
+            {
+                e.preventDefault();
+
+               $.get('/ProductManagement/getservicesinload', function (html)
+               {
+                    $('#Servicescontentcontainer').html(html).show();
+                    
+
+                    $('#productcontentcontainer').hide();
+                    $('#ProductsSearchinput').hide();
+                    $('#adminContentContainer').hide();
+                     $('#Searchuserinput').hide();
+                       $('#addsubcategorycontainer').hide();
+                       $('#Subcategorycontentcontainer').hide();
+                       $('#ordersearchinput').hide();
+                        $('#allorderscontainer').hide();
+               });
+                $.get('/ProductManagement/addservicesscreeninload', function (html)
+                    {
+                       $('#addservicecontainer').html(html).show();
+                    });
+               
+            });
+        });
+
+    </script>
+      <script>
+        
+         $(document).ready(function () 
+        {
+            $('#loadUserManagement').on('click', function (e) 
+            {
+                e.preventDefault();
+        
+                $.get('/UserManagement/Index', function (html)
+                {
+                    $('#adminContentContainer').html(html).show();
+                    loadUserList(1, 'FullName', true);
+                        $('#productcontentcontainer').hide();
+                        $('#ProductsSearchinput').hide();
+                         $('#Servicescontentcontainer').hide();
+                         $('#addservicecontainer').hide();
+                           $('#addsubcategorycontainer').hide();
+                       $('#Subcategorycontentcontainer').hide();
+                       $('#ordersearchinput').hide();
+                        $('#allorderscontainer').hide();
+                });
+
+                // Load search form
+                $.get('/UserManagement/getsearchinput', function (html)
+                {
+                    $('#Searchuserinput').html(html).show();
+                });
+
+                   
+            $('#buttonadduser').show();
+            });
+           
+        });
+
+      </script>
+    <script>
+
+         $(document).ready(function ()
+        {
+             $('#loadallorders').on('click', function (e)
+            {
+                e.preventDefault();
+
+               $.get('/AdminScreen/OrdersList', function (html)
+               {
+                    $('#allorderscontainer').html(html).show();
+                    
+
+                    $('#productcontentcontainer').hide();
+                    $('#ProductsSearchinput').hide();
+                    $('#adminContentContainer').hide();
+                     $('#Searchuserinput').hide();
+                       $('#addsubcategorycontainer').hide();
+                       $('#Subcategorycontentcontainer').hide();
+                        $('#Servicescontentcontainer').hide();
+                        $('#addservicecontainer').hide();
+               });
+                // Load search form
+                $.get('/AdminScreen/Getsearchorderinput', function (html)
+                {
+                    $('#ordersearchinput').html(html).show();
+                });
+            });
+        });
+
+    </script>
+
+      <script>
+           function loadProductsList(page, sortBy, isAsc) {
+            $.get("/ProductManagement/PaginatedProductsList", 
+            {
+                page: page,
+                sortBy: sortBy,
+                isAsc: isAsc
+            }, function (result)
+            {
+                $('#productcontentcontainer').html(result);
+
+            });
+        }
+          </script>
+<script>
+        
+
+        function loadUserList(page, sortBy, isAsc) {
+            $.get("/UserManagement/PaginatedUserList", {
+                page: page,
+                sortBy: sortBy,
+                isAsc: isAsc
+            }, function (result) {
+                $('#adminContentContainer').html(result);
+                
+            });
+        }
+    </script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

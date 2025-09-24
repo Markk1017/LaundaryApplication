@@ -1,0 +1,267 @@
+﻿@model List<LaundryService.Models.LoginRegister.Admindashboard>
+@{
+    ViewBag.Title = "Laundry Price List";
+    // var UserId = Context.Session.GetInt32("UserId");
+    var groupedData = Model
+        .GroupBy(p => new { p.products.CategoryName, p.products.SubCategoryName })
+        .OrderBy(g => g.Key.CategoryName)
+        .ThenBy(g => g.Key.SubCategoryName);
+
+    int userId = (int)ViewBag.OrderForUserId;
+    int isadminorder = (int)ViewBag.IsAdminOrder;
+    string fullname =(string) ViewBag.FullName;
+    var isLoggedIn = Context.Session.GetInt32("UserId") != null;
+    
+}
+
+<style>
+    body, html {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .product-scroll-area {
+        height: calc(100vh - 6rem);
+        overflow-y: auto;
+        padding-right: 1rem;
+        padding-bottom: 6rem;
+    }
+
+    #sidebarAccordion {
+        background: #f9fbfd;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .sidebar-scroll-area {
+        max-height: calc(100vh - 17rem); 
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    .accordion-item {
+        border: none;
+        margin-bottom: 0.5rem;
+        background: #ffffff;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .accordion-button {
+        background-color: #0d6efd;
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 0;
+        transition: background-color 0.2s;
+    }
+
+        .accordion-button.collapsed {
+            background-color: #ffffff;
+            color: #0d6efd;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        .accordion-button:not(.collapsed):after {
+            filter: invert(1);
+        }
+
+    .accordion-body {
+        padding: 0.5rem 1rem;
+    }
+
+    .subcategory-link {
+        display: block;
+        padding: 0.4rem 0.75rem;
+        color: #495057;
+        font-size: 0.95rem;
+        border-radius: 0.375rem;
+        margin-bottom: 0.2rem;
+        transition: background-color 0.2s, color 0.2s;
+        cursor: pointer;
+    }
+
+        .subcategory-link:hover {
+            background-color: #e3f2fd;
+            color: #0d6efd;
+            text-decoration: none;
+        }
+
+    .subcategory-header {
+        font-weight: 600;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .product-card {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+        .product-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+    .product-icon {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        margin-right: 15px;
+    }
+
+    .add-to-cart-btn {
+        border-radius: 20px;
+    }
+</style>
+
+<div class="container-fluid " style="height: calc(100vh - 4rem); padding-top: 4.5rem; overflow: hidden;">
+    <div class="text-center mb-4">
+       @*  <h2 class="fw-bold text-primary">Laundry Price List</h2> *@
+        <p class="text-muted fs-5">Affordable rates, premium care – choose your service</p>
+    </div>
+
+    <div class="row h-100">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="position-sticky" style="top: 6rem;">
+                
+                <div class="accordion" id="sidebarAccordion">
+                 <div class="sidebar-scroll-area">
+                    @{
+                        var categoryGroups = Model
+                            .GroupBy(p => p.products.CategoryName)
+                        .Select(g => new
+                        {
+                            CategoryName = g.Key,
+                                SubCategories = g.Select(x => x.products.SubCategoryName).Distinct().ToList()
+                        }).ToList();
+
+                        int index = 0;
+                    }
+                    <input type="hidden" id="UserId" value="@userId" />
+                        <input type="hidden" id="isadminOrder" value="@ViewBag.IsAdminOrder" />
+                       
+                    @foreach (var category in categoryGroups)
+                    {
+                        var collapseId = $"collapseCategory{index}";
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading@collapseId">
+                                <button class="accordion-button collapsed" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#@collapseId"
+                                        aria-expanded="false" aria-controls="@collapseId">
+                                    @category.CategoryName
+                                </button>
+                            </h2>
+                            <div id="@collapseId" class="accordion-collapse collapse"
+                                 aria-labelledby="heading@collapseId" data-bs-parent="#sidebarAccordion">
+                                <div class="accordion-body ps-4 py-2">
+                                    @foreach (var sub in category.SubCategories)
+                                    {
+                                        var compositeKey = $"{category.CategoryName}|{sub}";
+                                        <a class="subcategory-link" data-key="@compositeKey">
+                                            <i class="bi bi-chevron-right small me-1"></i> @sub
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                        index++;
+                    }
+                </div>
+              </div>
+            </div>
+        </div>
+
+        <!-- Product Scrollable Area -->
+        <div class="col-md-9 product-scroll-area">
+            <div id="subcategory-products-container">
+                <p class="text-muted">Select a subcategory to view products.</p>
+            </div>
+
+            <!-- Hidden templates -->
+            
+            @foreach (var subGroup in groupedData)
+            {
+                var compositeKey = $"{subGroup.Key.CategoryName}|{subGroup.Key.SubCategoryName}";
+                <div class="d-none subcategory-template" data-key="@compositeKey">
+                    <div class="subcategory-header">@subGroup.Key.SubCategoryName</div>
+                    <div class="row">
+                        @foreach (var product in subGroup)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <div class="product-card" data-product-id="@product.products.ItemId"
+                                     data-quantity-map='@Html.Raw(Json.Serialize(product.products.AvailableQuantities.ToDictionary(q => q.QuantityValue, q => q.QuantityId)))'>
+
+                                    <div class="d-flex align-items-center mb-2">
+                                        <img src="@Url.Content(product.products.IconPath)" class="product-icon" />
+                                        <div>
+                                            <h6 class="mb-1 fw-bold">@product.products.ItemName</h6>
+                                            <div class="text-muted small">Sub: @product.products.SubCategoryName</div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <span class="text-dark fw-semibold">Price:</span> ₹@product.products.Price <br />
+                                        <span class="text-muted small">Tax(GST): ₹@product.products.TotalTaxAmount</span><br />
+                                        <span class="fw-bold text-success">Total: ₹@product.products.TotalPrice</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary quantity-decrease"
+                                                data-id="@product.products.ItemId">
+                                            −
+                                        </button>
+
+                                        <input type="number"
+                                               class="form-control form-control-sm mx-2 text-center product-quantity"
+                                               data-id="@product.products.ItemId"
+                                               value="1"
+                                               min="1"
+                                               max="10"
+                                               style="width: 60px;"
+                                               />
+
+                                        <button type="button" class="btn btn-sm btn-outline-secondary quantity-increase"
+                                                data-id="@product.products.ItemId">
+                                            +
+                                        </button>
+                                    </div>
+
+                                    <button class="btn btn-primary add-to-cart-btn add-to-cart"
+                                            data-id="@product.products.ItemId">
+                                        <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                    </button>
+                                 </div>
+                                   
+
+                                </div>
+                           
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+
+
+

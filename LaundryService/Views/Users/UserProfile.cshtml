@@ -1,0 +1,186 @@
+﻿@model LaundryService.Models.LoginRegister.UserDetails
+
+<div class="card shadow border-0 glass-effect p-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+        <h4 class="fw-bold text-dark mb-0"><i class="bi bi-person-lines-fill me-2"></i> Profile Overview</h4>
+        <button id="editProfileBtn" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-pencil-square"></i> Edit Profile
+        </button>
+    </div>
+
+
+
+    <form id="profileForm" class="row gy-4" enctype="multipart/form-data">
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+        <div class="text-center mb-4">
+            <div class="position-relative d-inline-block">
+                <img id="profileImagePreview"
+                     src="@Url.Content(Model.ProfileImage ?? "/Files/Profileimage.jpg")"
+                     alt="Profile Image"
+                     class="rounded-circle border border-1"
+                     style="width: 120px; height: 120px; object-fit: cover;">
+                <label class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 border border-2 shadow-sm" style="cursor: pointer;">
+                    <i class="bi bi-camera-fill text-primary fs-5"></i>
+                    <input asp-for="ProfileImage" type="file" id="profileImageUpload" name="ProfileImage" hidden />
+                </label>
+            </div>
+        </div>
+
+        @* Full Name *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Full Name</label>
+            <div class="d-flex align-items-center gap-2">
+                <span class="form-control-plaintext fw-semibold" id="displayFullName">@Model.FullName</span>
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="fullName"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="text" name="FullName" id="fullName" class="form-control d-none" value="@Model.FullName" />
+        </div>
+
+        @* Password *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Password</label>
+            <div class="d-flex align-items-center gap-2">
+              
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="password"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="password" name="Password" id="password" class="form-control d-none" value="@Model.Password" />
+        </div>
+
+        @* Email *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Email</label>
+            <div class="d-flex align-items-center gap-2">
+                <span class="form-control-plaintext fw-semibold" id="displayEmail">@Model.Email</span>
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="email"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="email" name="Email" id="email" class="form-control d-none" value="@Model.Email" />
+        </div>
+
+        @* Phone *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Phone</label>
+            <div class="d-flex align-items-center gap-2">
+                <span class="form-control-plaintext fw-semibold" id="displayPhone">@Model.Phone</span>
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="phone"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="text" name="Phone" id="phone" class="form-control d-none" value="@Model.Phone" />
+        </div>
+
+        @* Alternate Phone *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Alternate Phone</label>
+            <div class="d-flex align-items-center gap-2">
+                <span class="form-control-plaintext fw-semibold" id="displayAlternatePhone">@Model.AlternatePhone</span>
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="alternatePhone"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="text" name="AlternatePhone" id="alternatePhone" class="form-control d-none" value="@Model.AlternatePhone" />
+        </div>
+
+        @* Age Field *@
+        <div class="col-md-6">
+            <label class="form-label text-muted fw-semibold">Age</label>
+            <div class="d-flex align-items-center gap-2">
+                <span class="form-control-plaintext fw-semibold" id="displayAge">@Model.Age</span>
+                <button type="button" class="btn btn-sm btn-outline-dark edit-field" data-target="age"><i class="bi bi-pencil"></i></button>
+            </div>
+            <input type="number" name="Age" id="age" class="form-control d-none" value="@Model.Age" />
+        </div>
+
+        <div class="col-12 text-end mt-4">
+            <button type="submit" class="btn btn-primary px-4 d-none " id="saveProfileBtn">
+                <i class="bi bi-check-circle"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .glass-effect {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border-radius: 1rem;
+    }
+
+    .form-label {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .edit-field {
+        border: none;
+    }
+
+        .edit-field:hover {
+            color: #0d6efd;
+        }
+</style>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script>
+    $(document).ready(function ()
+    {
+        $(".edit-field").click(function () {
+            let target = $(this).data("target");
+            $("#" + target).removeClass("d-none");
+           
+            $('#saveProfileBtn').removeClass('d-none');
+        });
+
+        $('#editProfileBtn').click(function () {
+            $(".edit-field").each(function () {
+                let target = $(this).data("target");
+                $("#" + target).removeClass("d-none");
+                
+            });
+            $('#saveProfileBtn').removeClass('d-none');
+        });
+
+       
+    });
+</script>
+<script>
+       $(document).ready(function ()
+    {
+        $('#profileImageUpload').change(function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#profileImagePreview').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () 
+    {
+           $('#profileForm').on('submit', function (e) 
+         {
+            e.preventDefault(); 
+
+            console.log("Submit triggered");
+
+            var formData = new FormData(this);
+            $.ajax
+            ({
+                url: '/UserScreen/EditUserprofile',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response)
+                {
+                    alert('User Updated successfully!');
+                    $('#loadProfile').trigger('click');
+                   
+                },
+                error: function (xhr) {
+                    alert('Error: ' + xhr.responseText);
+                }
+            });
+        });
+    });
+</script>
