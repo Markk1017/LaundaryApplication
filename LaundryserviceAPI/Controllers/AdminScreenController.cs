@@ -1,11 +1,14 @@
-﻿using LaundryserviceAPI.Models;
+﻿using LaundryserviceAPI.Hubs;
+using LaundryserviceAPI.Models;
 using LaundryserviceAPI.Models.Cart;
 using LaundryServiceAPI.Models.Cart;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using MongoDB.Driver.Core.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Threading.Tasks;
 
 
 
@@ -16,6 +19,13 @@ namespace LaundryserviceAPI.Controllers
     [Route("api/[controller]")]
     public class AdminScreenController : Controller
     {
+
+        private readonly IHubContext<NotificationHub> _hub;
+
+        public AdminScreenController(IHubContext<NotificationHub> hub)
+        {
+            _hub = hub;
+        }
         private string connectionString = "Data Source=KILLMACHINE;Initial Catalog= Laundry Service;Integrated Security=False;Persist Security Info=False;User ID=sa;Password=password123";
 
         [HttpPost]
@@ -69,7 +79,7 @@ namespace LaundryserviceAPI.Controllers
         }
         [HttpPost]
         [Route("UpdateStatus")]
-        public IActionResult UpdateStatus(OrderStatusModel model)
+        public async Task<IActionResult> UpdateStatus(OrderStatusModel model)
         {
             int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -83,9 +93,15 @@ namespace LaundryserviceAPI.Controllers
             }
 
             if (rowsAffected > 0)
+            {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Order {model.OrderId} status updated to {model.OrderStatus}");
+
                 return Ok();
+            }
             else
+            {
                 return BadRequest("Update failed");
+            } 
         }
         [HttpPost]
         [Route("searchorders")]
@@ -123,5 +139,7 @@ namespace LaundryserviceAPI.Controllers
               return Ok(objOrderSummaryModel);
         }
     }
+
+    // testing main branch
     
 }

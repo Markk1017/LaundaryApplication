@@ -12,7 +12,7 @@ builder.Services.AddMemoryCache();
 
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(5);
+    options.IdleTimeout = TimeSpan.FromMinutes(50);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -28,11 +28,13 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(Options =>
 {
-    Options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    Options.ExpireTimeSpan = TimeSpan.FromMinutes(50);
     Options.LoginPath = "/Login/Loginpage";
     Options.AccessDeniedPath = "/AccessDenied";
 
 });
+
+
 
 var app = builder.Build();
 

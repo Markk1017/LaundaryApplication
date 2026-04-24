@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.SignalR;
+
 using static LaundryService.CustomAttributes.enumsexample;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -13,6 +15,7 @@ namespace LaundryService.Controllers
 {
     public class AdminScreenController : Controller
     {
+       
 
         // user.Identity.IsAuthenticated
         [CustomGroupAuthorize("AccessAdminDashboard")]

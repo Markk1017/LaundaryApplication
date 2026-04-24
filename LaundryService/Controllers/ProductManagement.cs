@@ -34,7 +34,28 @@ namespace LaundryService.Controllers
             return PartialView("~/Views/Admin/AddProducts.cshtml", prodctssearchviewmodel);
 
         }
-        
+        public async Task<IActionResult> GetsubcategorybyId(int id)
+        {
+            SubCategory objSubCategory = new SubCategory();
+
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://localhost:7111");
+                var response = await client.GetAsync($"api/ProductManagement/getsubcategorybyid/{id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SubCategory>();
+                    objSubCategory = result;
+                }
+            }
+
+            var serviceList = await getallServicesinsubcategoryload();
+            ViewBag.serviceList = new SelectList(serviceList, "servicecategoryId", "CategoryName");
+
+            ViewBag.subcategoryMode = "Edit";
+
+            return PartialView("~/Views/Admin/AddSubCategory.cshtml", objSubCategory);
+        }
         public async Task<IActionResult> AddProduct(ProductsDetails model, IFormFile IconPath)
         {
             if (IconPath != null && IconPath.Length > 0)
@@ -87,10 +108,12 @@ namespace LaundryService.Controllers
         public async Task<IActionResult> addsubcategoryscreeninload()
         {
             var serviceList = await getallServicesinsubcategoryload();
-            
+
             var objmodel = new SubCategory();
 
             ViewBag.listofservices = new SelectList(serviceList, "ServiceCategoryId", "CategoryName");
+
+            ViewBag.subcategoryMode = "Add";
 
             return PartialView("~/Views/Admin/AddSubCategory.cshtml", objmodel);
 
@@ -377,28 +400,7 @@ namespace LaundryService.Controllers
             }  
              return Json(objSubCategory);
         }
-        public async Task<IActionResult> GetsubcategorybyId(int id)
-        {
-            SubCategory objSubCategory = new SubCategory();
-
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri("https://localhost:7111");
-                var response = await client.GetAsync($"api/ProductManagement/getsubcategorybyid/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    var result = await response.Content.ReadFromJsonAsync<SubCategory>();
-                    objSubCategory = result;
-                }
-            }
-
-            var serviceList = await getallServices(); 
-            ViewBag.serviceList = new SelectList(serviceList, "servicecategoryId", "CategoryName");
-
-            ViewBag.subcategoryMode = "Edit";
-
-            return PartialView("~/Views/Admin/AddSubCategory.cshtml", objSubCategory);
-        }
+     
         public async Task<IActionResult> EditSubcategory(SubCategory objSubCategory)
         {
             using var client = new HttpClient();
@@ -460,20 +462,8 @@ namespace LaundryService.Controllers
         }
 
 
-        public async Task<IActionResult> AddSubCategory()
-        {
-            // Fetch the list of services using your existing method
-            var serviceList = await getallServicesinsubcategoryload();
-
-            // Populate the ViewBag with the correct SelectList for the dropdown
-            ViewBag.listofservices = new SelectList(serviceList, "ServiceCategoryId", "CategoryName");
-
-            // Set the mode for the view
-            ViewBag.subcategoryMode = "Add";
-
-            // Pass an empty SubCategory model to the view
-            return View(new SubCategory());
-        }
+        
+        
     }
 
 }
